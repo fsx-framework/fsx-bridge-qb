@@ -1,0 +1,49 @@
+{
+  "label": "QB scripts",
+  "groups": [
+    {
+      "label": "Jobs",
+      "settings": [
+        {"key": "AllowSetJob", "type": "boolean", "default": false, "label": "Scripts may change jobs and gangs"},
+        {"key": "OneJob", "type": "boolean", "default": true, "label": "A new job replaces the old one"},
+        {"key": "DutyFromClients", "type": "boolean", "default": true, "label": "Players may switch duty with QBCore:ToggleDuty"}
+      ]
+    },
+    {
+      "label": "Players",
+      "settings": [
+        {"key": "RealIdentifiers", "type": "boolean", "default": true, "label": "Scripts get the real license, Discord ID and IP address"},
+        {"key": "ExploitBan", "type": "boolean", "default": false, "label": "ExploitBan also bans the player in the core"},
+        {"key": "HideHudWhenDown", "type": "boolean", "default": true, "label": "Hide fsx_hud while the player is down"},
+        {"key": "ClothingFromClients", "type": "boolean", "default": false, "label": "Client scripts may open the whole clothing menu"}
+      ]
+    },
+    {
+      "label": "Items and shops",
+      "settings": [
+        {"key": "BagAge", "type": "number", "default": 2000, "min": 250, "max": 60000, "step": 250, "integer": true, "unit": "ms", "label": "How old the copy of a bag may be"},
+        {"key": "Stash.slots", "type": "number", "default": 40, "min": 1, "max": 64, "step": 1, "integer": true, "label": "Slots of a stash without a size of its own"},
+        {"key": "Stash.weight", "type": "number", "default": 400000, "min": 1000, "max": 1000000, "step": 1000, "integer": true, "unit": "g", "label": "Weight limit of a stash without a size of its own"},
+        {"key": "StashesFromClients", "type": "boolean", "default": false, "label": "Client scripts may open stashes by name"},
+        {"key": "Shop.distance", "type": "number", "default": 10, "min": 2, "max": 100, "step": 1, "unit": "m", "label": "How far from the shop a player can buy"}
+      ]
+    },
+    {
+      "label": "Vehicles",
+      "settings": [
+        {"key": "Vehicles.fromClients", "type": "boolean", "default": true, "label": "Client scripts may ask for vehicles"},
+        {"key": "Vehicles.fuelFromClients", "type": "boolean", "default": true, "label": "Client scripts may set the fuel"},
+        {"key": "Vehicles.distance", "type": "number", "default": 60, "min": 5, "max": 1000, "step": 5, "unit": "m", "label": "How far from the player a vehicle may spawn"},
+        {"key": "Vehicles.interval", "type": "number", "default": 1000, "min": 0, "max": 60000, "step": 250, "integer": true, "unit": "ms", "label": "Time between two vehicles"},
+        {"key": "Vehicles.most", "type": "number", "default": 6, "min": 1, "max": 100, "step": 1, "integer": true, "label": "Vehicles at a time for each player"}
+      ]
+    },
+    {
+      "label": "Timing",
+      "settings": [
+        {"key": "CallbackTimeout", "type": "number", "default": 15000, "min": 1000, "max": 60000, "step": 1000, "integer": true, "unit": "ms", "label": "How long a script waits for an answer"},
+        {"key": "SaveDelay", "type": "number", "default": 1000, "min": 0, "max": 30000, "step": 250, "integer": true, "unit": "ms", "label": "Time before more changes of metadata are saved"}
+      ]
+    }
+  ]
+}

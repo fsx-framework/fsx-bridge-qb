@@ -1,0 +1,10 @@
+/.local/
+/dist/
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+/fsx_bridge_*/setup/generated.toml
+/fsx_bridge_*/setup/catalog.json
+/fsx_bridge_*/setup/client/catalog.json

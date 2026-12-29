@@ -23,7 +23,7 @@ provide 'mysql-async'
 provide 'ghmattimysql'
 
 -- What the bridge may do. `fsx_bridge_qb setup` writes these for fsx.toml,
--- with hourly limits. Leave out what your scripts do not need, for example:
+-- with the items that scripts may give. Leave out what your scripts do not need, for example:
 --   groups.manage_any   scripts change jobs and gangs (AllowSetJob)
 --   licenses.read       metadata.licences
 --   stash.manage        stashes of scripts
@@ -37,9 +37,6 @@ fsx_grants {
     'inventory.read', 'inventory.grant', 'inventory.take', 'inventory.use', 'inventory.metadata', 'inventory.move',
     'inventory.read_container', 'inventory.grant_container', 'inventory.take_container', 'stash.manage',
     'status.read', 'status.adjust', 'character.select',
-}
-fsx_budgets {
-    'grant_items_per_hour.water=2000', 'grant_items_per_hour.bread=2000',
 }
 
 -- fsx_core is server only, so it cannot be a `dependency` of a resource with

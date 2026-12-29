@@ -64,8 +64,9 @@ local function setup()
     if not Catalog.ready then return print('The core is not connected yet. Try again in a moment.') end
     local lines = {
         ('# For your fsx.toml: put this in place of the [resources.%s]'):format(Bridge.NAME),
-        '# tables you have now, then restart the core. The bridge may be in one',
-        '# file only, so delete it from resources.approved.toml if it is there.', '',
+        '# tables you have now, then restart the core. Keep your own lines for',
+        '# vehicles_per_hour, pay_per_call and pay_per_hour. The bridge may be in',
+        '# one file only, so delete it from resources.approved.toml.', '',
         ('[resources.%s]'):format(Bridge.NAME),
         ('requires = [%s]'):format(quoted(manifest('fsx_requires'))),
         ('grants = [%s]'):format(quoted(manifest('fsx_grants'))),

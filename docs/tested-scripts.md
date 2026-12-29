@@ -1,10 +1,10 @@
 # Tested scripts
 
-These scripts were played with the bridge by one player, in the version named here and without a change to their files. Parts that need a second player, such as trading or cuffing somebody, were not tried.
+These scripts were played with the bridge, in the version named here and without a change to their files. Parts in which players act on each other, such as trading or cuffing, were not tried.
 
 | In the notes | Meaning |
 |---|---|
-| **Not tried** | Larger parts of the script that one player could have played and that were left out |
+| **Not tried** | Other larger parts of the script that were left out |
 | **Script bug** | The cause is in the script, not in the bridge |
 
 An empty version means that the script does not name one. A script that is missing here may work too: [check it](moving-a-script.md#check-the-script).
@@ -92,12 +92,12 @@ From [github.com/qbcore-fivem](https://github.com/qbcore-fivem).
 | [ps-dispatch](https://github.com/Project-Sloth/ps-dispatch) | 3.0.0 | Not tried: the buttons of the board |
 | [qb-car-music](https://github.com/ALFAMAS/qb-car-music) | 2.0.0 | Not tried: songs from YouTube |
 | [qb-dmv](https://github.com/bamablood94/qb-dmv) | | Change the position of its ped in the config. The default is inside a building |
-| [qb-hostage](https://github.com/Ademo93/qb-hostage) | | Only the poses were tried. The rest needs a second player |
+| [qb-hostage](https://github.com/Ademo93/qb-hostage) | | Only the poses were tried |
 | [QBCore-Druglabs](https://github.com/Lionh34rt/QBCore-Druglabs) | | `qb-cokelab`, `qb-laundrette`, `qb-methlab` and `qb-weedlab`. Script bug: E at the exit of the laundrette takes a few presses |
 | [qb-vault](https://github.com/Re2team/qb-vault) | 1.0.0 | Needs [`StashesFromClients`](configuration.md#stashes-from-client-scripts) |
 | [qb-zipties](https://github.com/Crazy133/qb-zipties) | 1.0.0 | |
 | [rw-rental](https://github.com/TheOldHook/rw-rental) | 1.0.0 | Four of its car models are not in the download |
-| [SmartSpeedTrap](https://github.com/Blauerdrache87/SmartSpeedTrap) | | A fine above the bank balance takes nothing, because accounts in the core cannot go below 0 |
+| [SmartSpeedTrap](https://github.com/Blauerdrache87/SmartSpeedTrap) | | A fine above the bank balance takes nothing, because an account in the core [stops at 0](troubleshooting.md#items-and-money) |
 | [strez-tsunami](https://github.com/ActuallyStrez/strez-tsunami) | 4.5 | Countdown, messages and weather work. Not tried: the flood itself |
 | [tr-lumberjack](https://github.com/trclassic92/tr-lumberjack) | 2.0.6 | Felling, planks and selling work. Not tried: the delivery truck, handles, firewood and toys |
 | [um-idcard](https://github.com/alp1x/um-idcard) | 2.2.3 | |

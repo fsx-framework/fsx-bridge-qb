@@ -27,6 +27,12 @@
 | [oxmysql](https://github.com/overextended/oxmysql) with MySQL or MariaDB | Only if one of your scripts uses a database |
 | FXServer | The build FSX Core needs, with OneSync enabled |
 
+`fsx.toml` needs this line, so that you can approve the bridge:
+
+```toml
+resource_policy = "resources.approved.toml"
+```
+
 Remove `qb-core`, `qb-inventory`, `ox_inventory` and `qb-multicharacter` from the server.
 
 The bridge also replaces `qb-menu`, `qb-input`, `progressbar` and `qb-target`. Remove their folders too, because FXServer stops the bridge when one of them starts. To keep one of them, delete its `provide` line in `fsx_bridge_qb/fxmanifest.lua` and start that resource after the bridge.
@@ -110,12 +116,12 @@ Import the `.sql` file of each script as usual, but leave out the tables `player
 | `players` | One row for each character that has played since you installed the bridge |
 | `player_vehicles` | The vehicles of these characters. Columns such as finance, distance and status belong to the scripts |
 | `inventories` | The contents of stashes, trunks and glove boxes. What a script writes here changes them |
-| `bans` | A row that a script adds keeps the player out until it expires |
+| `bans` | A row with the `license` of a player keeps them out until it expires |
 | `bridge_players`, `bridge_vehicles` | For the bridge itself. Do not change them |
 
-Through these tables a script can change the money, job, gang and metadata of a character, and everything about a vehicle except its model. Names, numbers and new characters come from your character script. When the core refuses a change, the bridge puts the old value back and names the script in the server console. If the change was part of a transaction, the whole transaction is undone.
+Through these tables a script can change the money, job, gang, metadata and bag of a character, and everything about a vehicle except its model. Names, numbers and new characters come from your character script. When the core refuses a change, the bridge puts the old value back and names the script in the server console. If the change was part of a transaction, the whole transaction is undone.
 
-Scripts can also add vehicles. Set how many in an hour in `fsx.toml`:
+Scripts can also add vehicles. Set how many in an hour in `fsx.toml`. The bridge has to be in this file for it, as after [Let scripts give items](#let-scripts-give-items):
 
 ```toml
 [resources.fsx_bridge_qb.budgets.vehicles_per_hour]
@@ -124,7 +130,7 @@ Scripts can also add vehicles. Set how many in an hour in `fsx.toml`:
 
 ## Your QB items, jobs and vehicles
 
-Copy the files you have from `qb-core/shared` into `fsx_bridge_qb/setup/shared`: `items.lua`, `jobs.lua`, `gangs.lua`, `vehicles.lua`, `weapons.lua` and `locations.lua`. Scripts then find the same names, prices and pictures as before.
+Copy the files you have from `qb-core/shared` into `fsx_bridge_qb/setup/shared`: `items.lua`, `jobs.lua`, `gangs.lua`, `vehicles.lua`, `weapons.lua` and `locations.lua`. Restart the server. Scripts then find the same names, prices and pictures as before.
 
 Items, jobs and gangs must also be in `fsx.toml`. `fsx_bridge_qb setup` writes the lines for the missing ones into `setup/generated.toml`: [Let scripts give items](#let-scripts-give-items).
 
@@ -136,7 +142,7 @@ setr fsx:fsx_inventory:bag.mass "120"
 
 ## Staff
 
-Staff roles are in `fsx.toml` under `[staff.<role>]`. In `server.cfg`, give each role its permission in scripts:
+Staff roles are in `fsx.toml` under `[staff.<role>]`. They need `"moderation.read"` in `grants` of `[resources.fsx_core]`. In `server.cfg`, give each role its permission in scripts:
 
 ```cfg
 add_ace fsx.staff.owner fsx_bridge_qb.god allow
@@ -179,7 +185,7 @@ In the core, a resource can give only the items on its list, each up to an hourl
    It writes `fsx_bridge_qb/setup/generated.toml` with every item of your `fsx.toml`. The limit is 2,000 an hour for each item, and 100 for `unique` items.
 
 2. Read the file. Delete items that no script gives, and change the limits if you want.
-3. Copy the text to the end of `fsx.toml`. It replaces the tables that start with `[resources.fsx_bridge_qb`, if you have them.
+3. Copy the text to the end of `fsx.toml`. It replaces the tables that start with `[resources.fsx_bridge_qb`, if you have them. Keep your own lines for `vehicles_per_hour`, `pay_per_call` and `pay_per_hour`, because the file does not have them.
 4. Delete the tables that start with `[resources.fsx_bridge_qb` from `resources.approved.toml`. The bridge may be in one of the two files only.
 5. Run `fsx-server check --config fsx.toml`, then restart the core and the server.
 
@@ -205,7 +211,7 @@ stack_limit = 10
 use = { consume = 0, handler = "fsx_bridge_qb" }
 ```
 
-`consume` is how many the core takes after a use. Most QB scripts take the item themselves with `RemoveItem`, so it is `0` here.
+`consume` is `0` because the script takes the item itself, with `RemoveItem`.
 
 An item has only one `use`. With a handler, the core no longer applies hunger, thirst or armor effects of the item. The script does that.
 
@@ -239,14 +245,14 @@ Then approve `fsx_inventory` again, and restart the core and the server.
 | | |
 |---|---|
 | **Size** | A stash can have 64 slots and 1,000 kg. A script that asks for more gets this size, and the console names the script |
-| **Number** | A resource can have 64 stashes unless `stash_limit` in `fsx.toml` allows more. `generated.toml` sets it to 4,096, the maximum |
+| **Number** | All scripts together can have 64 stashes unless `stash_limit` in `fsx.toml` allows more. `generated.toml` sets it to 4,096, the maximum |
 | **Items from scripts** | Scripts can add and remove items at any time, also when no player is near: `AddItem('police_evidence', 'water', 2)`. These items count towards the same hourly limit as items for players |
 | **Vehicles of players** | `trunk-ABC123` and `glovebox-ABC123` are the trunk and glove box of the vehicle with this plate |
 | **Vehicles of jobs** | For a vehicle that the core does not know, the bridge makes a stash. Players open it at the back of the vehicle with the inventory key. With more than 1,000 of these stashes, the bridge empties and removes the oldest whose vehicle is gone |
 
 ## Check that it works
 
-1. Type `fsx_bridge_qb status` in the server console. It shows how many items and groups the bridge knows, and the callbacks, commands and usable items of each script.
+1. Type `fsx_bridge_qb status` in the server console. It shows how many items and groups the bridge knows, and how many callbacks, commands and usable items each script has registered.
 2. Join, choose a character and use one of your scripts.
 3. Look at the server console. When a script asks for something it cannot get, the bridge says so once. [Troubleshooting](troubleshooting.md) explains the messages.
 
@@ -277,4 +283,10 @@ If no script needs a right, remove it from `grants` in `fsx.toml`. Before you ha
 
 ## Remove
 
-Remove the scripts that need the bridge, its `ensure` line and its folder. Money, items, jobs and saved metadata stay in the core.
+1. Remove the scripts that need the bridge, its `ensure` line and its folder.
+2. Remove `@fsx_bridge_qb` from `fsx_stashes` in the `fxmanifest.lua` of `fsx_inventory`, and approve `fsx_inventory` again.
+3. In `fsx.toml` and `resources.approved.toml`, delete the tables that start with `[resources.fsx_bridge_qb`, and each `use` with `handler = "fsx_bridge_qb"`.
+4. Rename `oxmysql_db` back to `oxmysql` if you still need it.
+5. Restart the core and the server.
+
+Money, items, jobs and saved metadata stay in the core.

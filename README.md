@@ -20,7 +20,7 @@ Run scripts written for QBCore on an FSX server. The scripts keep calling `qb-co
 | **Jobs and gangs** | The groups of `fsx.toml`, with grades, bosses, pay and duty |
 | **Items** | Scripts give, take and use items, and store details in them |
 | **Stashes and shops** | Stashes open in `fsx_inventory`, shops in `fsx_lib` |
-| **Callbacks and commands** | On the server and the client, with a rate limit for each player |
+| **Callbacks and commands** | On the server and the client, with a limit on callbacks for each player |
 | **Menus and messages** | Notifications, progress bars, menus and forms open in `fsx_lib` |
 | **Targets** | `fsx_target` shows the zones, entities, models and peds of `qb-target` |
 | **Database** | Scripts read and change `players` and `player_vehicles` with their own SQL |
@@ -53,7 +53,7 @@ The bridge replaces `qb-core`, `qb-inventory`, `qb-menu`, `qb-input`, `progressb
    ensure my_qb_script
    ```
 
-3. Approve the bridge, then restart the core and the server:
+3. Approve the bridge, then restart the core and the server. `fsx.toml` needs the line `resource_policy = "resources.approved.toml"` for this:
 
    ```sh
    fsx-server resources sync --config fsx.toml --resources server-data/resources --apply --only fsx_bridge_qb
@@ -68,6 +68,7 @@ The bridge replaces `qb-core`, `qb-inventory`, `qb-menu`, `qb-input`, `progressb
 | Guide | What is in it |
 |---|---|
 | [Installation](docs/installation.md) | Install, database, staff, items, stashes, update, remove |
+| [Custom scripts](docs/custom-scripts.md) | Write your own script, with an example from start to end |
 | [Moving a script](docs/moving-a-script.md) | Check a script, add its items and jobs, change what does not work |
 | [Configuration](docs/configuration.md) | Every setting, and how names in scripts match your server |
 | [Other QB resources](docs/other-resources.md) | Keys, fuel, police calls, weather and mail for scripts |

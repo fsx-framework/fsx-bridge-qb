@@ -26,25 +26,25 @@ If a value is wrong, the default stays and the server console names the setting.
 | `OneJob` | `true` | `true`, `false` | A new job or gang from a script replaces the old one. `false`: the player keeps both |
 | `DutyFromClients` | `true` | `true`, `false` | Players may go on and off duty with `QBCore:ToggleDuty` |
 | `RealIdentifiers` | `true` | `true`, `false` | Scripts get the player's own license, Discord ID and IP address. `false`: scripts get a replacement for the license and nothing for the others |
-| `ExploitBan` | `false` | `true`, `false` | `QBCore.Functions.ExploitBan` also bans the player in the core. The bridge needs the right `moderation.ban_any` for it. `false`: the player is only kicked |
+| `ExploitBan` | `false` | `true`, `false` | `QBCore.Functions.ExploitBan` also bans the player in the core. For this, add `moderation.ban_any` to `fsx_grants` in `fxmanifest.lua` and to `grants` of the bridge in `fsx.toml`. `false`: the player is only kicked |
 | `HideHudWhenDown` | `true` | `true`, `false` | Hide `fsx_hud` while the player is down. Scripts show their text in the same place |
-| `ClothingFromClients` | `false` | `true`, `false` | Client scripts may open the whole clothing menu of `fsx_appearance` with `qb-clothing:client:openMenu`. A cheater can then change body and clothes for free. Server scripts and staff can always open it |
-| `BagAge` | `2000` | 250–60,000 ms | How old the bridge's copy of a bag may be when a script reads it. New amounts always arrive at once, so this is only about items that moved to another slot |
+| `ClothingFromClients` | `false` | `true`, `false` | Client scripts may open the whole clothing menu of `fsx_appearance` with `qb-clothing:client:openMenu`. A cheater can then change body and clothes for free. Staff can always open it, and so can server scripts that load `@qb-core/shared/locale.lua` or `@oxmysql/lib/MySQL.lua` |
+| `BagAge` | `2000` | 250–60,000 ms | When a script reads a bag and the bridge's copy is older than this, the bridge reads the bag again for the next time. New amounts always arrive at once, so this is only about items that moved to another slot |
 | `Stash.slots` | `40` | 1–64 | Slots of a stash for which the script sets no size |
 | `Stash.weight` | `400000` | 1,000–1,000,000 g | Weight limit of such a stash |
 | `StashesFromClients` | `false` | `true`, `false` | Client scripts may open stashes by name: [Stashes from client scripts](#stashes-from-client-scripts) |
-| `Shop.distance` | `10` | 2–100 m | How far from the shop a player can buy |
+| `Shop.distance` | `10` | 2–100 m | How far from the shop a player can buy, and how far from a stash of `ox_inventory` that has a position they can open it |
 | `Vehicles.fromClients` | `true` | `true`, `false` | Client scripts may ask the server for vehicles |
 | `Vehicles.distance` | `60` | 5–1,000 m | How far from the player such a vehicle may spawn |
 | `Vehicles.interval` | `1000` | 0–60,000 ms | Time between two of these vehicles, for each player |
 | `Vehicles.most` | `6` | 1–100 | How many of these vehicles each player can have at a time |
-| `Vehicles.fuelFromClients` | `true` | `true`, `false` | Client scripts may set the fuel of the vehicle that the player drives, with `SetFuel` |
+| `Vehicles.fuelFromClients` | `true` | `true`, `false` | Client scripts may set the fuel with `SetFuel`, for a vehicle that the player drives or that their game controls |
 | `CallbackTimeout` | `15000` | 1,000–60,000 ms | How long a script waits for the answer to a callback |
 | `SaveDelay` | `1000` | 0–30,000 ms | The first change of metadata is saved at once. Further changes are saved together after this time |
 
 ## config.lua
 
-`config.lua` connects the names in QB scripts with those on your server. Restart the bridge and the scripts after a change.
+`config.lua` connects the names in QB scripts with those on your server. Restart the bridge and the scripts after a change. The settings in the table above are in this file too, but only `settings.cfg` changes them.
 
 `Discord` is the invite for scripts that show `QBCore.Config.Server.Discord`.
 
@@ -55,11 +55,11 @@ Config.Money = { cash = 'cash', bank = 'bank' }
 Config.OwnMoney = { 'crypto' }
 ```
 
-`Money` has the money type in scripts on the left and the account in `fsx.toml` on the right. The core keeps these amounts with two decimals and records every change in its ledger.
+`Money` has the money type in scripts on the left and the account in `fsx.toml` on the right. The core keeps these amounts with the decimals that `minor_digits` in `fsx.toml` sets, and records every change in its ledger.
 
 `OwnMoney` lists money types without an account in the core. The bridge saves them with the character, with up to 8 decimals. They are not in the ledger, and only scripts can see them. Add the name of any other money type that your scripts use.
 
-`MinorUnits` is 100 when `minor_digits` in `fsx.toml` is 2, and 1 when it is 0. `Reason` is the reason in the ledger when a script gives none.
+`MinorUnits` has as many zeros as `minor_digits` in `fsx.toml` says: 100 for 2, 1 for 0. `Reason` is the reason in the ledger when a script gives none.
 
 ### Characters
 
@@ -117,6 +117,7 @@ The player keeps the permission until they leave, as in QB.
 |---|---|
 | `hunger`, `thirst`, `stress` | The needs in `[status]`, by `MetaStatus` |
 | `isdead`, `inlaststand` | The state of the player, by `MetaState` |
+| `armor` | The armor that the core has saved |
 | `licences` | `[licenses]`, by `Licences`. Other licences keep the value that a script sets |
 
 The bridge saves everything else for each character.
@@ -141,11 +142,11 @@ Config.ItemExports = {
 }
 ```
 
-`client` is a function in a client script, `server` one in a server script, both as `resource.function`. `consume` is how many the bridge takes after a use. Set `consume = 0` in the item's `use` in `fsx.toml`, so that the core does not take the item as well.
+`client` is a function in a client script, `server` one in a server script, both as `resource.function`. `consume` is how many the bridge takes after a use. In `fsx.toml`, the item needs the bridge as its handler: [Items that scripts use](installation.md#items-that-scripts-use).
 
 ### Searching
 
-`SearchGroups` lists the groups that may search any player with `openInventory('player', id)`, with their lowest grade. Everybody else can search only players who have their hands up or are down.
+`SearchGroups` lists the groups that may search any player with `openInventory('player', id)`, with their lowest grade. Everybody else can search only players who have their hands up or are down. The other player has to be within 3 m.
 
 ### Stashes from client scripts
 
@@ -168,7 +169,7 @@ The callback `qb-inventory:server:GetStashItems` needs the setting too.
 
 ### Shops
 
-`Shop.moneyTypes` lists what players can pay with in shops that scripts open.
+`Shop.moneyTypes` lists what players can pay with in shops that scripts open. Each has to be in `Money`.
 
 ### Vehicles
 
@@ -196,17 +197,18 @@ You can also add the names of the scripts to `fsx.toml`. When a script has parke
 
 ### Database
 
-`Database` is the folder of the real `oxmysql`: [Database](installation.md#database). `false` turns the database part of the bridge off. Scripts then use `oxmysql` directly.
+`Database` is the folder of the real `oxmysql`: [Database](installation.md#database). `false` turns the database part of the bridge off, and scripts use `oxmysql` directly. For this, also delete the `provide` lines for `oxmysql`, `mysql-async` and `ghmattimysql` in `fxmanifest.lua`.
 
 ## Limits
 
-Money has no limit by default. You can set limits in `fsx.toml`, under `[resources.fsx_bridge_qb.budgets]`. They apply to all scripts and players together:
+Money has no limit by default. You can set limits in `fsx.toml`, under `[resources.fsx_bridge_qb.budgets]`. The bridge has to be in this file for it, as after [Let scripts give items](installation.md#let-scripts-give-items). The limits apply to all scripts and players together:
 
 | | |
 |---|---|
 | `pay_per_call` | Optional. The most that one payment can be, in cents |
 | `pay_per_hour` | Optional. The most that all payments in an hour can be, in cents |
 | `grant_items_per_hour` | The items that scripts may give, and how many of each in an hour |
+| `vehicles_per_hour` | The vehicles that scripts may add, and how many of each in an hour. `"*"` stands for all models |
 
 `clearing_floor` under `[economy]` is optional too. It limits the money on the whole server: with `"-500000000"`, scripts and the core can create 5,000,000 in total.
 

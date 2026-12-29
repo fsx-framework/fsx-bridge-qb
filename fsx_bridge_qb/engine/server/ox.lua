@@ -410,8 +410,12 @@ function O.RegisterShop(name, o)
     if type(name) ~= 'string' or type(o) ~= 'table' then return end
     local items = {}
     for _, it in pairs(o.inventory or o.items or {}) do
-        if type(it) == 'table' and (it.currency == nil or Acts.kind(it.currency) or Acts.own(it.currency)) then
-            items[#items + 1] = it
+        local currency = type(it) == 'table' and it.currency
+        local payWith = currency and (Ox.moneyType(currency) or Acts.kind(currency) and currency:lower() or Acts.own(currency))
+        if type(it) == 'table' and (not currency or payWith) then
+            local copy = { payWith = payWith }
+            for k, v in pairs(it) do copy[k] = v end
+            items[#items + 1] = copy
         elseif type(it) == 'table' then
             Bridge.warn('currency|' .. tostring(it.currency), ('a shop of %s asks for "%s", which is no money type of config.lua: "%s" is left out.'):format(Bridge.caller(), tostring(it.currency), tostring(it.name)))
         end
@@ -522,7 +526,11 @@ Catalog.whenReady(function()
             if how.server then
                 local inventory = O.GetInventory(source)
                 if call(how.server, 'usingItem', def, inventory, slot) == false then return false end
-                if not how.client then call(how.server, 'usedItem', def, inventory, slot) end
+                if not how.client then
+                    local count = Util.int(how.consume) or 0
+                    if count > 0 and not Items.remove(Players.get(source), name, count, slot, 'use') then return false end
+                    call(how.server, 'usedItem', def, inventory, slot)
+                end
             end
             if how.client then
                 using[source] = { id = id, slot = slot, server = how.server, count = Util.int(how.consume) or 0, till = GetGameTimer() + 120000 }

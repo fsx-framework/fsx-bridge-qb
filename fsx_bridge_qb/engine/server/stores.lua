@@ -126,15 +126,16 @@ end
 
 -- ------------------------------------------------------------ shops
 
---- A shop: `o` has label, items { { name, price, amount?, info? } },
---- moneyTypes to pay with, and coords and groups to limit it.
+--- A shop: `o` has label, items { { name, price, amount?, info?, payWith? } },
+--- moneyTypes to pay with, and coords and groups to limit it. `payWith` is
+--- the one money type of a price.
 function Stores.shop(name, o)
     local list = {}
     for _, it in pairs(type(o.items) == 'table' and o.items or {}) do
         local price = tonumber(it.price)
         if type(it.name) == 'string' and price and price >= 0 then
             list[#list + 1] = { name = it.name, price = price, amount = Util.int(it.amount or it.count), info = it.info or it.metadata,
-                slot = Util.int(it.slot) or #list + 1, grade = it.grade, license = it.license or it.requiredLicense }
+                slot = Util.int(it.slot) or #list + 1, grade = it.grade, license = it.license or it.requiredLicense, payWith = it.payWith }
         end
     end
     table.sort(list, function(a, b) return a.slot < b.slot end)
@@ -224,6 +225,25 @@ local function without(shop, missing)
         Util.plain(shop.name), shop.resource, Util.plain(table.concat(missing, ', ', 1, math.min(#missing, NAMED))), rest > 0 and (' and %d more'):format(rest) or ''))
 end
 
+--- The price of a thing as text: `$5`, or `5 crypto` for money that the core
+--- does not have.
+local function priced(it)
+    local own = it.payWith and Acts.own(it.payWith)
+    return L(own and 'shop_price_own' or 'shop_price', Util.grouped(it.price), own)
+end
+
+--- What a thing can be paid with, for the form.
+local function payments(shop, it)
+    local out = {}
+    for _, moneyType in ipairs(it.payWith and { it.payWith } or shop.moneyTypes) do
+        local key = 'money_' .. moneyType
+        local label = L(key)
+        if Acts.kind(moneyType) then out[#out + 1] = { value = moneyType, label = label ~= key and label or moneyType } end
+    end
+    if #out == 0 and it.payWith then out[1] = { value = it.payWith, label = it.payWith } end
+    return out
+end
+
 --- Show a shop as a menu of fsx_lib: the thing, then how many and how.
 function Stores.openShop(st, name)
     local shop = Stores.shops[name]
@@ -235,7 +255,7 @@ function Stores.openShop(st, name)
         if def then
             rows[#rows + 1] = {
                 label = def.label, value = i, disabled = it.amount == 0 or not entitled(st, shop, it) or nil,
-                description = it.amount and L('shop_stock', Util.grouped(it.price), it.amount) or L('shop_price', Util.grouped(it.price)),
+                description = it.amount and L('shop_stock', priced(it), it.amount) or priced(it),
             }
         else
             missing[#missing + 1] = it.name
@@ -251,10 +271,7 @@ function Stores.openShop(st, name)
         if not exports.fsx_lib:menu(st.source, { title = shop.label, items = rows, timeout = 120000 }, function(value) pick:resolve(value or false) end) then return end
         local item = shop.items[Citizen.Await(pick) or 0]
         if not item then return end
-        local pay = {}
-        for _, moneyType in ipairs(shop.moneyTypes) do
-            if Acts.kind(moneyType) then pay[#pay + 1] = { value = moneyType, label = L('money_' .. moneyType) } end
-        end
+        local pay = payments(shop, item)
         local values = exports.fsx_lib:inputDialog(st.source, Catalog.items[Items.id(item.name)].label, {
             { type = 'number', label = L('shop_amount'), min = 1, max = math.min(item.amount or 100, 100), default = 1, step = 1, required = true },
             { type = 'select', label = L('shop_pay'), options = pay, default = pay[1] and pay[1].value, required = true },
@@ -263,7 +280,7 @@ function Stores.openShop(st, name)
         local at = GetEntityCoords(GetPlayerPed(st.source))
         local amount = Util.int(values[1])
         local why = (not amount or amount < 1 or amount > 100) and 'stock' or #(at - here) > Config.Shop.distance and 'far'
-            or sell(st, shop, item, amount, values[2])
+            or sell(st, shop, item, amount, item.payWith or values[2])
         exports.fsx_lib:notify(st.source, { text = L(why and 'shop_no_' .. why or 'shop_done'), kind = why and 'error' or 'success' })
     end)
     return true

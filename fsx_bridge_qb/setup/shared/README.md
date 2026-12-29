@@ -1,1 +1,1 @@
-Copy these files from your old `qb-core/shared` into this folder: `items.lua`, `jobs.lua`, `gangs.lua`, `vehicles.lua`, `weapons.lua` and `locations.lua`. Then type `fsx_bridge_qb setup` in the server console.
+Copy these files from your old `qb-core/shared` into this folder: `items.lua`, `jobs.lua`, `gangs.lua`, `vehicles.lua`, `weapons.lua` and `locations.lua`. Restart the server, then type `fsx_bridge_qb setup` in its console.

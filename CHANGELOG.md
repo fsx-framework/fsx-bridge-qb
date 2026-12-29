@@ -14,6 +14,6 @@ First version. It needs FSX Core 1.2, fsx_lib 0.2.0 and fsx_inventory 0.2.0 or n
 - **Other QB resources:** keys, fuel, police calls, stress, clothes, mail, weather and the accounts of jobs. [Other QB resources](docs/other-resources.md)
 - **Jobs and gangs from scripts:** `AddJob` and `AddGang` work while the server runs. [Jobs and gangs](docs/configuration.md#jobs-and-gangs)
 - **`fsx_bridge_qb setup`:** writes the lines that `fsx.toml` needs for items, jobs, gangs, licences and garages.
-- **`fsx_bridge_qb status`:** shows what each script has registered.
+- **`fsx_bridge_qb status`:** shows how many callbacks, commands and usable items each script has registered.
 - **Script checker:** `tools/check_scripts.py` shows what a script uses and what the bridge answers.
 - **Tested scripts:** [the list](docs/tested-scripts.md), with notes.

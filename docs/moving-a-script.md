@@ -8,6 +8,8 @@
 - [What to change](#what-to-change)
 - [Escrowed scripts](#escrowed-scripts)
 
+To write a new script instead, read [Custom scripts](custom-scripts.md).
+
 ## Check the script
 
 `tools/check_scripts.py` reads a script and lists what it uses. It changes nothing. It needs Python 3.11 or newer:
@@ -34,7 +36,7 @@ The checker looks for the names of functions and events. It cannot see calls tha
 
 `'@qb-core/shared/locale.lua'` and `dependency 'qb-core'` in its `fxmanifest.lua` work as they are.
 
-If the checker says "loses the player after a call that waits", add `'@qb-core/shared/locale.lua'` as the first line of `server_scripts` in the script's `fxmanifest.lua`. Without it, a player can pay and get nothing. [Quick calls](installation.md#quick-calls) prevent this too, except in scripts that change jobs or use stashes at that point.
+If the checker says "loses the player after a call that waits", add `'@qb-core/shared/locale.lua'` as the first line of `server_scripts` in the script's `fxmanifest.lua`. Without it, a player can pay and get nothing. [Quick calls](installation.md#quick-calls) prevent this too, but only for the calls that they answer at once.
 
 A script with `dependency 'ox_inventory'` needs one more line in `fsx_bridge_qb/fxmanifest.lua`:
 
@@ -79,13 +81,17 @@ Jobs and gangs are groups in `fsx.toml`:
 [groups.mechanic]
 label = "Mechanic"
 type = "job"
+
+[groups.mechanic.grades]
+"0" = "Trainee"
+"1" = "Mechanic"
 ```
 
 Scripts also read the type of a job, such as `leo`, `ems` or `mechanic`. Set it in [`JobTypes`](configuration.md#jobs-and-gangs).
 
 ## SQL
 
-If a script has its own SQL tables, install `oxmysql` and import the `.sql` file of the script. The `citizenid` in these tables is the citizen number of the character. Scripts can also read and change `players` and `player_vehicles`: [Database](installation.md#database).
+If a script has its own SQL tables, [set up the database](installation.md#database) and import the `.sql` file of the script. The `citizenid` in these tables is the citizen number of the character. Scripts can also read and change `players` and `player_vehicles`: [Database](installation.md#database).
 
 Without the database part of the bridge, a script can still read players who are online with `QBCore.Functions.GetPlayerByCitizenId`.
 
@@ -102,4 +108,4 @@ Without [quick calls](installation.md#quick-calls), functions that change money,
 
 ## Escrowed scripts
 
-Escrowed scripts work if they use only what is in [Compatibility](compatibility.md).
+Escrowed scripts work if they use only what is in [Compatibility](compatibility.md) and [Other QB resources](other-resources.md).

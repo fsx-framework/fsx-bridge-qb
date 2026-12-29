@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Look at the server console first. Messages of the bridge start with `[fsx_bridge_qb]`, and each one appears only once. `fsx_bridge_qb status` shows what the scripts have registered.
+Look at the server console first. Messages of the bridge start with `[fsx_bridge_qb]`, and most of them appear only once. `fsx_bridge_qb status` shows how much each script has registered.
 
 - [Starting](#starting)
 - [Items and money](#items-and-money)
@@ -33,13 +33,13 @@ Look at the server console first. Messages of the bridge start with `[fsx_bridge
 | ""..." of ... cannot be used yet." | [Set the bridge as the handler of the item](installation.md#items-that-scripts-use) |
 | "... weapons of fsx.toml cannot be used yet." | [Set the bridge as the handler of the weapons](installation.md#weapons) |
 | Nothing happens when a player uses an item | The script may leave this to `ox_inventory`. Add the function of the item to [`ItemExports`](configuration.md#items) |
-| A payment or fine above the balance takes nothing | An account in the core cannot go below 0. In QB, the bank can go down to -5,000 |
-| Two items are gone after one use | The core and the script both take one. Set `consume = 0` in the `use` of the item |
+| A payment or fine above the balance takes nothing | An account in the core stops at 0, while the bank in QB can go down to -5,000. To allow it, set `allow_negative` and `floor` for the account in `fsx.toml` |
+| Two items are gone after one use | The bridge and the script both take one. Remove `consume` from the item in [`ItemExports`](configuration.md#items) |
 | "... gives "..." with details." | Only `unique` items keep details. Set `unique = true` and `stack_limit = 1` in `fsx.toml` |
 | "the hourly limit of fsx_bridge_qb is used up", "a limit in fsx.toml is used up" | Raise the [limit](configuration.md#limits), or look for a script that gives too much |
-| "... changes more at once than the core allows, so it has to wait." | No change is lost. To make it faster, [raise the rates](configuration.md#many-changes-at-once) |
+| "... changes more at once than the core allows, so it has to wait." | The bridge tries for 15 seconds, and then the call returns `false`. [Raise the rates](configuration.md#many-changes-at-once) |
 | A script takes money and gives nothing, or an event does not reach the player | The script reads `source` after a call that waits. The checker finds such scripts. Turn on [quick calls](installation.md#quick-calls) for items, or add `'@qb-core/shared/locale.lua'` as the first line of `server_scripts` in the script, or ask its author to add `local src = source` at the start of the event |
-| A script pays twice when its event arrives many times at once | Same as above. With `'@qb-core/shared/locale.lua'`, the script handles the events of a player one after the other |
+| A script pays twice when its event arrives many times at once | Turn on [quick calls](installation.md#quick-calls), or add `'@qb-core/shared/locale.lua'` as the first line of `server_scripts`. The script then handles the events of a player one after the other |
 | Amounts are 100 times too large or too small | Set `MinorUnits` in [config.lua](configuration.md#money) |
 | "... calls ... where it cannot wait." | The script calls it at the top of a file. Put the call into `CreateThread` |
 
@@ -49,7 +49,7 @@ Look at the server console first. Messages of the bridge start with `[fsx_bridge
 |---|---|
 | "oxmysql has its own name" | Rename its folder, then restart the server: [Database](installation.md#database) |
 | "there is no database" | Start `oxmysql_db` before the bridge |
-| "... changes ... in the table player_vehicles, which the core did not take." | The core refused the change, and the old value is back in the table. The message before it has the reason |
+| "... changes ... in the table player_vehicles, which the core did not take." | The core refused the change, and the old value is back in the table. If a right is missing or a limit is used up, another message says so. The model of a vehicle cannot change, and a new owner must be a character |
 | "the database refused a query of the bridge" | One of the bridge's tables probably comes from an old version of QB. Compare its columns with the message |
 
 ## Jobs and commands
@@ -77,7 +77,7 @@ Look at the server console first. Messages of the bridge start with `[fsx_bridge
 | "a client script opens the stash "...", which is off" | Change the script, or turn on [`StashesFromClients`](configuration.md#stashes-from-client-scripts) |
 | "the shop "..." of ... leaves out what fsx.toml does not have" | [Add the items](moving-a-script.md#add-its-items), or set their other names in [`ItemNames`](configuration.md#items) |
 | "a client script asks for the shop "..."" | Nothing if the shop opens. If it does not, [change the script](moving-a-script.md#what-to-change) |
-| A player cannot be searched | They must have their hands up or be down, or you need a group in [`SearchGroups`](configuration.md#searching) |
+| A player cannot be searched | Stand close to them. They must have their hands up or be down, or you need a group in [`SearchGroups`](configuration.md#searching) |
 
 ## Vehicles
 

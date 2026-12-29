@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
--- Connects the names in QB scripts with those on your server. Values that are
--- in settings.json can also be set in settings.cfg (docs/configuration.md).
+-- Connects the names in QB scripts with those on your server. Set the values
+-- that are in settings.json in your settings.cfg: a change of them here has no
+-- effect (docs/configuration.md).
 
 Config = {}
 
@@ -16,7 +17,8 @@ Config.Money = {
 -- character, with up to 8 decimals.
 Config.OwnMoney = { 'crypto' }
 
--- Cents in one unit of money: 100 with minor_digits = 2 in fsx.toml, 1 with 0.
+-- The smallest units in one unit of money: 100 with minor_digits = 2 in
+-- fsx.toml, 1 with 0.
 Config.MinorUnits = 100
 
 -- The reason in the ledger when a script gives none.
@@ -132,8 +134,8 @@ Config.ItemExports = {}
 -- group = lowest grade.
 Config.SearchGroups = { police = 0 }
 
--- How old the bridge's copy of a bag may be when a script reads slots, in
--- milliseconds.
+-- When a script reads slots and the bridge's copy of the bag is older than
+-- this, in milliseconds, the bridge reads the bag again for the next time.
 Config.BagAge = 2000
 
 -- The size of a stash for which the script sets none.
@@ -145,8 +147,8 @@ Config.Stash = { slots = 40, weight = 400000 }
 Config.StashesFromClients = false
 
 -- Whether client scripts may open the whole clothing menu of fsx_appearance,
--- with body and face. A cheater can then change them for free. Server scripts
--- and staff can always open it.
+-- with body and face. A cheater can then change them for free. Staff can always
+-- open it.
 Config.ClothingFromClients = false
 
 -- Shops that scripts open: what players can pay with, and how far they may
@@ -185,7 +187,8 @@ Config.Garages = {}
 -- ------------------------------------------------------------ database
 
 -- The folder of oxmysql. The bridge answers for `oxmysql`, so the real one
--- needs another name (docs/installation.md). false: no database part.
+-- needs another name (docs/installation.md). false: no database part. Then
+-- also delete the `provide` lines for databases in fxmanifest.lua.
 Config.Database = 'oxmysql_db'
 
 -- ------------------------------------------------------------ callbacks

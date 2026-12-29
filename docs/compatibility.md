@@ -24,14 +24,14 @@ What the bridge answers in scripts written for QB. Functions without a note work
 
 ## QBCore.Functions, server
 
-`AddPlayerField`, `AddPlayerMethod`, `CanUseItem`, `CreateAccountNumber`, `CreateAutomobile`, `CreateCallback`, `CreateCitizenId`, `CreatePhoneNumber`, `CreateVehicle`, `GetClosestObject`, `GetClosestPed`, `GetClosestPlayer`, `GetClosestVehicle`, `GetCoords`, `GetCoreVersion`, `GetDutyCount`, `GetEntitiesInBucket`, `GetPermission`, `GetPlate`, `GetPlayer`, `GetPlayerByAccount`, `GetPlayerByCharInfo`, `GetPlayerByCitizenId`, `GetPlayerByLicense`, `GetPlayerByPhone`, `GetPlayers`, `GetPlayersByJob`, `GetPlayersInBucket`, `GetPlayersOnDuty`, `GetPlayersWithJobType`, `GetQBPlayers`, `GetSource`, `HasItem`, `HasPermission`, `IsOptin`, `Kick`, `Notify`, `PrepForSQL`, `SetEntityBucket`, `SetField`, `SetMethod`, `SetPlayerBucket`, `SpawnVehicle`, `ToggleOptin`, `TriggerCallback`, `TriggerClientCallback`, `UseItem`
+`AddPlayerField`, `AddPlayerMethod`, `CanUseItem`, `CreateAccountNumber`, `CreateAutomobile`, `CreateCallback`, `CreateCitizenId`, `CreatePhoneNumber`, `CreateVehicle`, `GetBucketObjects`, `GetClosestObject`, `GetClosestPed`, `GetClosestPlayer`, `GetClosestVehicle`, `GetCoords`, `GetCoreVersion`, `GetDutyCount`, `GetEntitiesInBucket`, `GetPermission`, `GetPlate`, `GetPlayer`, `GetPlayerByAccount`, `GetPlayerByCharInfo`, `GetPlayerByCitizenId`, `GetPlayerByLicense`, `GetPlayerByPhone`, `GetPlayers`, `GetPlayersByJob`, `GetPlayersInBucket`, `GetPlayersOnDuty`, `GetPlayersWithJobType`, `GetQBPlayers`, `GetSource`, `HasItem`, `HasPermission`, `IsOptin`, `Kick`, `Notify`, `PrepForSQL`, `SetEntityBucket`, `SetField`, `SetMethod`, `SetPlayerBucket`, `SpawnVehicle`, `ToggleOptin`, `TriggerCallback`, `TriggerClientCallback`, `UseItem`
 
 | Function | Note |
 |---|---|
 | `AddGang`, `AddGangs`, `AddJob`, `AddJobs` | `SetJob` and `SetGang` can use it at once. For a salary and an account, add it to `fsx.toml`: [Jobs and gangs](configuration.md#jobs-and-gangs). |
 | `CreateUseableItem` | The item needs `use.handler` in `fsx.toml`: [Items that scripts use](installation.md#items-that-scripts-use). |
 | `GetDatabaseInfo` | Returns only the name. |
-| `GetIdentifier` | With `RealIdentifiers` off, scripts get a replacement for the license. |
+| `GetIdentifier` | With `RealIdentifiers` off, scripts get a replacement for the license and nothing for the others. |
 | `GetOfflinePlayerByCitizenId`, `GetOfflinePlayerByLicense` | Offline characters need the [database](installation.md#database). |
 | `IsPlayerBanned` | Reads the table `bans`. Players who are banned in the core cannot join at all. |
 
@@ -39,8 +39,7 @@ What the bridge answers in scripts written for QB. Functions without a note work
 |---|---|
 | `AddItem`, `AddItems` | Scripts see the item at once. Players can have it when it is in `fsx.toml`. `fsx_bridge_qb setup` writes the lines. |
 | `AddPermission`, `RemovePermission` | Off by default: [Permissions](configuration.md#permissions). |
-| `ExploitBan` | Kicks the player. With the setting `ExploitBan`, the core also bans them. |
-| `GetBucketObjects` | Returns two empty tables. Use `GetPlayersInBucket`. |
+| `ExploitBan` | Kicks the player. With the setting [`ExploitBan`](configuration.md#settings), the core also bans them. |
 | `IsLicenseInUse` | Always `false`. The core allows only one session for each player. |
 | `IsWhitelisted` | Always `true`. The core has its own allowlist. |
 
@@ -54,7 +53,7 @@ What the bridge answers in scripts written for QB. Functions without a note work
 
 | Function | Note |
 |---|---|
-| `AddItem` | Uses the slot that the script names if it is free or has the same item, otherwise any slot with room. Each `unique` item takes its own slot. |
+| `AddItem` | Uses the slot that the script names if it has room for the whole amount, otherwise any slot with room. Each `unique` item takes its own slot. |
 | `SetInventory` | Scripts must be [allowed to give the items](installation.md#let-scripts-give-items). The weight comes from `fsx.toml`. |
 
 | Function | Works in part |
@@ -64,7 +63,7 @@ What the bridge answers in scripts written for QB. Functions without a note work
 
 ## QBCore.Player and QBCore.Commands
 
-`Commands.Add`, `Commands.Refresh`, `Player.CreateCitizenId`, `Player.Logout`, `Player.Save`, `Player.SaveInventory`, `Player.SaveOffline`
+`Commands.Add`, `Commands.Refresh`, `Player.CreateCitizenId`, `Player.CreateFingerId`, `Player.CreateSerialNumber`, `Player.CreateWalletId`, `Player.GetPlayerByLicense`, `Player.Logout`, `Player.Save`, `Player.SaveInventory`, `Player.SaveOffline`
 
 | Function | Note |
 |---|---|
@@ -169,18 +168,18 @@ setr fsx:fsx_target:names.also "ox_target"
 | Function | Works in part |
 |---|---|
 | `AddBoxZone`, `AddCircleZone`, `AddComboZone`, `AddEntityZone`, `AddPolyZone`, `GetZoneData` | Returns a table with the values of the zone, not a `PolyZone` object. |
-| `DrawOutlineEntity` | Only if `highlight.enabled` of `fsx_target` is on. |
+| `DrawOutlineEntity` | For vehicles and objects, when `highlight.enabled` of `fsx_target` is on in `settings.cfg`. |
 | `EnableNUI` | Shows the mouse. `fsx_target` decides which options are in the list. |
 
 ## ox_inventory, server
 
-Only while no resource named `ox_inventory` runs. A player must be online for a change of their inventory. Stashes and trunks of vehicles in the core can be changed at any time.
+Only while no resource named `ox_inventory` runs. A player must be online for a change of their inventory. Scripts can add and remove items in stashes and in trunks of vehicles in the core at any time.
 
 `CanCarryAmount`, `CanCarryItem`, `CanCarryWeight`, `CanSwapItem`, `ClearInventory`, `GetCurrentWeapon`, `GetEmptySlot`, `GetInventory`, `GetInventoryItems`, `GetItem`, `GetItemCount`, `GetItemSlots`, `GetSlot`, `GetSlotForItem`, `GetSlotIdWithItem`, `GetSlotIdsWithItem`, `GetSlotWithItem`, `GetSlotsWithItem`, `Inventory`, `ItemList`, `Items`, `RemoveItem`, `Search`, `SetItem`, `removeHooks`
 
 | Function | Note |
 |---|---|
-| `AddItem` | For players, stashes and trunks of vehicles in the core. For a player, it uses the slot that the script names if it is free. In a stash or trunk, it uses the first free slot. |
+| `AddItem` | For players, stashes and trunks of vehicles in the core. The slot that the script names is not used. |
 | `CreateTemporaryStash` | [Change the manifest of `fsx_inventory`](installation.md#stashes-of-scripts) first. |
 | `InspectInventory` | Opens the bag or the stash. |
 | `RegisterStash` | With `owner = true`, each character has their own stash. [Change the manifest of `fsx_inventory`](installation.md#stashes-of-scripts) first. |
@@ -188,10 +187,10 @@ Only while no resource named `ox_inventory` runs. A player must be online for a 
 
 | Function | Works in part |
 |---|---|
-| `RegisterShop` | Opens as a menu of `fsx_lib`. Prices can be in the money types of `Config.Money` and `Config.OwnMoney`. Goods that cost items are left out. |
-| `SetDurability` | Only for items with `unique = true`. The value is in `metadata.durability`. |
-| `SetMetadata` | Only for items with `unique = true` in `fsx.toml`. |
-| `registerHook` | `swapItems`, `usingItem`, `openInventory` and `buyItem` work. `createItem` and `craftItem` do not. |
+| `RegisterShop` | Opens as a menu of `fsx_lib`. A `currency` can be any money type of `Config.Money` or `Config.OwnMoney`. Goods that cost items are left out. |
+| `SetDurability` | Only for items of players, with `unique = true`. The value is in `metadata.durability`. |
+| `SetMetadata` | Only for items of players, with `unique = true` in `fsx.toml`. |
+| `registerHook` | `swapItems`, `usingItem`, `openShop` and `buyItem` work, and `openInventory` for stashes. `createItem` and `craftItem` do not. |
 
 | Function | Not supported |
 |---|---|
@@ -223,11 +222,13 @@ Only while no resource named `ox_inventory` runs.
 
 ## Events on the server
 
-`QBCore:CallCommand`, `QBCore:Server:CreateVehicle`, `QBCore:Server:OnGangUpdate`, `QBCore:Server:OnJobUpdate`, `QBCore:Server:OnMoneyChange`, `QBCore:GetObject`, `QBCore:Server:OnPlayerLoaded`, `QBCore:Server:OnPlayerUnload`, `QBCore:Server:OnPlayerUpdated`, `QBCore:Server:PlayerDropped`, `QBCore:Server:PlayerLoaded`, `QBCore:Server:SetDuty`, `QBCore:Server:SpawnVehicle`, `QBCore:Server:UpdateObject`, `QBCore:ToggleDuty`, `QBCore:UpdatePlayer`
+Events of resources such as `qb-vehiclekeys` or `qb-phone` are in [Other QB resources](other-resources.md).
+
+`QBCore:CallCommand`, `QBCore:Server:CreateVehicle`, `QBCore:Server:OnGangUpdate`, `QBCore:Server:OnJobUpdate`, `QBCore:Server:OnMoneyChange`, `QBCore:GetObject`, `QBCore:Server:OnPlayerLoaded`, `QBCore:Server:OnPlayerUnload`, `QBCore:Server:OnPlayerUpdated`, `QBCore:Server:PlayerDropped`, `QBCore:Server:PlayerLoaded`, `QBCore:Server:SetDuty`, `QBCore:Server:SpawnVehicle`, `QBCore:Server:UpdateObject`, `QBCore:ToggleDuty`
 
 | Event | Note |
 |---|---|
-| `inventory:server:SaveInventory`, `inventory:server:SetIsOpenState` | Does nothing. The core saves every change itself. |
+| `QBCore:UpdatePlayer`, `inventory:server:SaveInventory`, `inventory:server:SetIsOpenState` | Does nothing. The core saves every change itself. |
 
 | Event | Works in part |
 |---|---|
@@ -243,7 +244,14 @@ Only while no resource named `ox_inventory` runs.
 
 ## Events on the client
 
-`QBCore:Client:AbortVehicleEntering`, `QBCore:Client:EnteredVehicle`, `QBCore:Client:EnteringVehicle`, `QBCore:Client:LeftVehicle`, `QBCore:Client:OnGangUpdate`, `QBCore:Client:OnJobUpdate`, `QBCore:Client:OnMoneyChange`, `QBCore:Client:OnPermissionUpdate`, `QBCore:Client:OnPlayerLoaded`, `QBCore:Client:OnPlayerUnload`, `QBCore:Client:OnPlayerUpdated`, `QBCore:Client:SetDuty`, `QBCore:Client:UpdateObject`, `QBCore:Client:VehicleInfo`, `QBCore:Command:DeleteVehicle`, `QBCore:Command:GoToMarker`, `QBCore:Command:ShowMe3D`, `QBCore:Command:SpawnVehicle`, `QBCore:Command:TeleportToCoords`, `QBCore:Command:TeleportToPlayer`, `QBCore:Notify`, `QBCore:Player:SetPlayerData`, `hud:client:OnMoneyChange`, `hud:client:UpdateNeeds`, `ox_inventory:closeInventory`, `ox_inventory:currentWeapon`, `ox_inventory:disarm`, `ox_inventory:itemCount`, `ox_inventory:notify`, `ox_inventory:openInventory`, `ox_inventory:updateInventory`, `progressbar:client:ProgressWithStartAndTick`, `progressbar:client:ProgressWithStartEvent`, `progressbar:client:ProgressWithTickEvent`, `progressbar:client:ToggleBusyness`, `progressbar:client:cancel`, `progressbar:client:progress`, `qb-core:client:ChangeText`, `qb-core:client:DrawText`, `qb-core:client:HideText`, `qb-core:client:KeyPressed`, `qb-inventory:client:ItemBox`, `qb-inventory:client:requiredItems`, `qb-menu:client:closeMenu`, `qb-menu:client:menuClosed`, `qb-menu:client:openMenu`, `inventory:client:ItemBox`, `inventory:client:requiredItems`, `inventory:client:SetCurrentStash`, `inventory:client:CheckOpenState`, `inventory:client:CheckWeapon`, `inventory:client:busy:status`, `inventory:client:UpdatePlayerInventory`, `qb-inventory:client:closeInv`, `qb-inventory:client:closeinv`
+Events of resources such as `qb-vehiclekeys` or `qb-phone` are in [Other QB resources](other-resources.md).
+
+`QBCore:Client:OnGangUpdate`, `QBCore:Client:OnJobUpdate`, `QBCore:Client:OnMoneyChange`, `QBCore:Client:OnPermissionUpdate`, `QBCore:Client:OnPlayerLoaded`, `QBCore:Client:OnPlayerUnload`, `QBCore:Client:OnPlayerUpdated`, `QBCore:Client:SetDuty`, `QBCore:Client:UpdateObject`, `QBCore:Command:DeleteVehicle`, `QBCore:Command:GoToMarker`, `QBCore:Command:ShowMe3D`, `QBCore:Command:SpawnVehicle`, `QBCore:Command:TeleportToCoords`, `QBCore:Command:TeleportToPlayer`, `QBCore:Notify`, `QBCore:Player:SetPlayerData`, `hud:client:OnMoneyChange`, `hud:client:UpdateNeeds`, `ox_inventory:closeInventory`, `ox_inventory:currentWeapon`, `ox_inventory:disarm`, `ox_inventory:itemCount`, `ox_inventory:notify`, `ox_inventory:openInventory`, `ox_inventory:updateInventory`, `progressbar:client:ProgressWithStartAndTick`, `progressbar:client:ProgressWithStartEvent`, `progressbar:client:ProgressWithTickEvent`, `progressbar:client:ToggleBusyness`, `progressbar:client:cancel`, `progressbar:client:progress`, `qb-core:client:ChangeText`, `qb-core:client:DrawText`, `qb-core:client:HideText`, `qb-core:client:KeyPressed`, `qb-inventory:client:requiredItems`, `qb-menu:client:closeMenu`, `qb-menu:client:menuClosed`, `qb-menu:client:openMenu`, `inventory:client:requiredItems`, `inventory:client:busy:status`, `qb-inventory:client:closeInv`, `qb-inventory:client:closeinv`
+
+| Event | Note |
+|---|---|
+| `QBCore:Client:AbortVehicleEntering`, `QBCore:Client:EnteredVehicle`, `QBCore:Client:EnteringVehicle`, `QBCore:Client:LeftVehicle`, `QBCore:Client:VehicleInfo` | Needs the resource `baseevents`, as in QB. |
+| `qb-inventory:client:ItemBox`, `inventory:client:ItemBox`, `inventory:client:SetCurrentStash`, `inventory:client:CheckOpenState`, `inventory:client:CheckWeapon`, `inventory:client:UpdatePlayerInventory` | Does nothing. `fsx_inventory` does this itself. |
 
 | Event | Not supported |
 |---|---|

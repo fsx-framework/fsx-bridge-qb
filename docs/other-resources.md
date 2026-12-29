@@ -11,14 +11,14 @@ QB scripts also call resources other than `qb-core`, for example for keys, fuel,
 
 | Resource | What scripts get |
 |---|---|
-| `qb-vehiclekeys` | `GiveKeys`, `RemoveKeys` and `HasKeys`. Players also get keys for vehicles that a script spawns for them. Nobody gets keys for a vehicle that belongs to another character |
+| `qb-vehiclekeys` | `GiveKeys`, `RemoveKeys` and `HasKeys`. Players also get keys for vehicles that a script spawns for them. For a vehicle that belongs to another character, only a server script or somebody with the key can give it |
 | `LegacyFuel`, `qb-fuel`, `ps-fuel`, `lj-fuel`, `cdn-fuel` | `GetFuel` and `SetFuel` |
-| `qb-banking`, `qb-management` | The accounts of jobs and gangs: `AddMoney`, `RemoveMoney`, `GetAccount`, `GetAccountBalance`. The group needs `account = true` in `fsx.toml` |
+| `qb-banking`, `qb-management` | The accounts of jobs and gangs: `AddMoney`, `RemoveMoney` and `GetAccount`, and `GetAccountBalance` of `qb-banking`. The group needs `account = true` in `fsx.toml` |
 | `qb-policejob` | The number of officers on duty, `IsHandcuffed`, and police calls. Officers on duty see a message, and a blip for a minute |
 | `qb-ambulancejob` | The number of medics on duty, and calls for help |
 | `qb-hud` | `GainStress`, up to 30 points at a time, and `RelieveStress` |
-| `qb-clothing` | Outfits of scripts, and the wardrobe and clothing menu of [fsx_appearance](https://github.com/fsx-framework/fsx-appearance) |
-| `qb-phone` | Mail as a message on the screen. If the mail has a button, the player can accept it |
+| `qb-clothing` | Outfits of scripts, and the wardrobe and clothing menu of [fsx_appearance](https://github.com/fsx-framework/fsx-appearance). Client scripts can open the whole menu only with [`ClothingFromClients`](configuration.md#settings) |
+| `qb-phone` | Mail as a message on the screen. If the mail has a button, the player can accept it. Players who are offline do not get it |
 | `qb-weathersync` | Weather, time and blackout, as [events](#events-for-your-own-scripts) for your weather script |
 | Emote scripts | `animations:client:EmoteCommandStart` runs `/e` with the name of the emote |
 
@@ -45,7 +45,7 @@ The folder also has a `config/config.lua` for scripts that read the size of a ba
 
 ## Events for your own scripts
 
-The bridge triggers these events on the server, so that your scripts can do the work. Players cannot trigger them.
+The bridge triggers these events on the server, so that your scripts can do the work. A player's game cannot send them itself, but some of them follow what a client script asks for: keys, fuel, a call for help, or jail for the player.
 
 | Event | When |
 |---|---|

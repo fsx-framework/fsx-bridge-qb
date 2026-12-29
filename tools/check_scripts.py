@@ -149,14 +149,17 @@ def tables(text):
 def items(text):
     calls = "|".join(SPEC["itemCalls"])
     # not a key of a table (t['name']) and not the start of a longer name
-    found = re.findall(rf"\b(?:{calls})\s*\((?:[^()'\"]|\([^()]*\))*(?<!\[)['\"]([\w-]+)['\"](?!\s*(?:\.\.|\]))", text)
+    found = re.findall(rf"\b(?:{calls})\s*\(((?:[^()'\"]|\([^()]*\))*)(?<!\[)['\"]([\w-]+)['\"](?!\s*(?:\.\.|\]))", text)
+    # the item is the first or second value; a text after that is a reason
+    named = [name for before, name in found if re.sub(r"\([^()]*\)|\{[^{}]*\}", "", before).count(",") < 2]
     # an amount as text, and what Search asks for, are not items
-    return {n.lower() for n in found if not n.isdigit()} - {"count", "slots"} - set(SPEC["own"])
+    return {n.lower() for n in named if not n.isdigit()} - {"count", "slots"} - set(SPEC["own"])
 
 
 def known_items(config):
     """The items of fsx.toml, and the other names the bridge gives them."""
     names = {n.lower() for n in tomllib.loads(config.read_text(encoding="utf-8")).get("items", {})}
+    names |= {n[2:] for n in names if re.match(r"i_\d", n)}
     own = (HERE.parent / SPEC["package"] / "config.lua").read_text(encoding="utf-8")
     money = re.search(r"Config\.MoneyItems = \{(.*?)\}", own, re.S)
     names |= {n.lower() for n in re.findall(r"\[?['\"]?([\w-]+)['\"]?\]?\s*=", without_comments(money[1]) if money else "")}
